@@ -1,0 +1,6 @@
+{
+  "name": "lean-hud",
+  "version": "0.3.1",
+  "description": "In-process HUD above the prompt: model, repo/branch, context tokens, limits with reset times, prompt-cache status and rewrite cost, cost, git dirty/ahead/behind, tools, todos. Spawns one git status per completed turn, nothing else.",
+  "types": "./types/index.d.ts"
+}
