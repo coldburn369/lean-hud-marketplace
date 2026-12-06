@@ -223,11 +223,15 @@ export const register: Register = on => {
     // One line of colored spans inside a single Text: separate Text elements
     // are laid out as columns and wrap into a tall block.
     const groups: Span[][] = [[[state.model, 'claude'], [` ${state.place}`, 'text'], ...(state.branch ? [[` ⎇ ${state.branch}${state.git?.dirty ? '*' : ''}`, 'suggestion'] as Span] : []), ...(state.git?.ahead ? [[` ↑${state.git.ahead}`, 'success'] as Span] : []), ...(state.git?.behind ? [[` ↓${state.git.behind}`, 'warning'] as Span] : [])]]
+    // Groups that always start a new line: context under git, cache under context.
+    const breaks = new Set<Span[]>()
     const percent = state.contextPercent
     if (percent !== undefined) {
       const filled = Math.round((Math.min(100, percent) / 100) * BAR)
       const size = state.contextTokens !== undefined && state.contextWindow ? ` ${tokenText(state.contextTokens)}/${tokenText(state.contextWindow)}` : ''
-      groups.push([['█'.repeat(filled), level(percent)], ['░'.repeat(BAR - filled), 'subtle'], [` ${Math.round(percent)}%`, level(percent)], [size, 'inactive']])
+      const contextGroup: Span[] = [['█'.repeat(filled), level(percent)], ['░'.repeat(BAR - filled), 'subtle'], [` ${Math.round(percent)}%`, level(percent)], [size, 'inactive']]
+      breaks.add(contextGroup)
+      groups.push(contextGroup)
     }
     if (state.limits.length) {
       groups.push(
@@ -247,6 +251,7 @@ export const register: Register = on => {
       if (cache.warm && left > 5 * 60_000) groups.push([[`● cache ${leftText(left)} (${ttl})`, 'success']])
       else if (cache.warm) groups.push([[`◐ cache cools ${leftText(left)}${cost}`, 'warning']])
       else groups.push([[`○ cache cold${tokens >= 30_000 ? ` rewrite${cost}` : ''}`, tokens >= 150_000 ? 'error' : 'inactive']])
+      breaks.add(groups.at(-1) as Span[])
       if (state.coldRestarts) groups.push([[`❄${state.coldRestarts}`, 'inactive']])
     }
     const meta = [
@@ -267,7 +272,7 @@ export const register: Register = on => {
     for (const group of groups) {
       const length = group.reduce((sum, [text]) => sum + text.length, 0)
       const line = lines.at(-1)
-      if (line && used + SEP.length + length <= width) {
+      if (line && !breaks.has(group) && used + SEP.length + length <= width) {
         line.push([SEP, 'subtle'], ...group)
         used += SEP.length + length
       } else {

@@ -8,7 +8,7 @@
       "name": "lean-hud",
       "source": "./plugins/lean-hud",
       "description": "In-process HUD above the prompt: model, repo/git state, context, limits with resets, prompt-cache status and rewrite cost, cost, tools, todos.",
-      "version": "0.3.1"
+      "version": "0.3.2"
     }
   ]
 }
